@@ -1,4 +1,4 @@
-namespace core;
+namespace id_multibase_core;
 import std;
 
 fn hex_val_lower(b: u8) -> i64 {

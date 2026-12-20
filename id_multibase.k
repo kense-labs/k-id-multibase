@@ -1,6 +1,6 @@
 namespace id_multibase;
 import std;
-import .internal.core;
+import .internal.id_multibase_core;
 
 struct MultibaseInfo {
     prefix:      u8  = 0,
@@ -23,11 +23,11 @@ fn decode_base(encoded: const u8[:], out: u8[>..]&, info: MultibaseInfo&) -> i64
     let body = encoded[1..encoded.len];
     var tmp: u8[>..] = [];
     if pref == 102 {
-        if !core::decode_hex_strict(body, false, tmp) { return 3; }
+        if !id_multibase_core::decode_hex_strict(body, false, tmp) { return 3; }
     } else if pref == 70 {
-        if !core::decode_hex_strict(body, true, tmp) { return 3; }
+        if !id_multibase_core::decode_hex_strict(body, true, tmp) { return 3; }
     } else if pref == 98 {
-        if !core::decode_b32_lower(body, tmp) { return 3; }
+        if !id_multibase_core::decode_b32_lower(body, tmp) { return 3; }
     } else {
         return 2;
     }
