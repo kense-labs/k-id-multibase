@@ -1,6 +1,6 @@
 # k-id-multibase
 
-K0190 · 多基数标识 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0190 · 多基数标识 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 Multibase 多基数自描述解码器，支持 f(小写 hex)、F(大写 hex) 与 b(小写 base32) 前缀校验与字节解码。
 
@@ -11,7 +11,7 @@ Multibase 多基数自描述解码器，支持 f(小写 hex)、F(大写 hex) 与
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import id_multibase;`：
 
 ```sh
-k add kense-labs/k-id-multibase --version "^0.1.0"
+k add kense-labs/k-id-multibase --version "^0.1.1"
 k lock
 k audit
 ```
