@@ -7,14 +7,14 @@ struct MultibaseInfo {
     decoded_len: i64 = 0,
 }
 
-fn multibase_diagnostic(rc: i64) -> const u8[:] {
+inline fn multibase_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "empty multibase input or missing payload"; }
     if rc == 2 { return "unsupported multibase prefix"; }
     return "malformed multibase payload";
 }
 
-fn decode_base(encoded: const u8[:], out: u8[>..]&, info: MultibaseInfo&) -> i64 {
+inline fn decode_base(encoded: const u8[:], out: u8[>..]&, info: MultibaseInfo&) -> i64 {
     info = MultibaseInfo { .. };
     if encoded.len < 2 {
         return 1;
