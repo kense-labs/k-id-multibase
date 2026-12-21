@@ -2,6 +2,18 @@
 
 All notable changes to `k-id-multibase` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.2.0] - 2026-12-22
+
+### Added
+- Added `encode_base`, `transcode`, `is_valid`, `is_supported_prefix`, and `encoding_name` public APIs.
+- `decode_base` now also accepts `B` (base32upper), `z` (base58btc), `m` (base64) and `u` (base64url) payloads.
+
+### Fixed
+- Base32 decoding rejects impossible payload lengths and non-zero trailing bits instead of silently dropping them.
+
+### Changed
+- Table-driven codecs decode directly into the caller's buffer (rolled back on failure) and process whole 5-byte/8-character and 3-byte/4-character groups; base58 uses multi-digit limbs.
+
 ## [0.1.3] - 2026-12-21
 
 ### Performance & Verification

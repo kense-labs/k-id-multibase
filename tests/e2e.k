@@ -29,5 +29,35 @@ fn main() {
     let rc_b32 = id_multibase::decode_base("b11", bad, info);
     assert(rc_b32 == 3 && id_multibase::multibase_diagnostic(rc_b32) == "malformed multibase payload");
     assert(id_multibase::multibase_diagnostic(0) == "ok");
+
+    // 05: encoders match the multibase spec vectors for every supported base
+    var enc: u8[>..] = [];
+    assert(id_multibase::encode_base(102, "yes mani !", enc) == 0 && enc[..] == "f796573206d616e692021");
+    enc.clear(); assert(id_multibase::encode_base(70, "yes mani !", enc) == 0 && enc[..] == "F796573206D616E692021");
+    enc.clear(); assert(id_multibase::encode_base(98, "yes mani !", enc) == 0 && enc[..] == "bpfsxgidnmfxgsibb");
+    enc.clear(); assert(id_multibase::encode_base(66, "yes mani !", enc) == 0 && enc[..] == "BPFSXGIDNMFXGSIBB");
+    enc.clear(); assert(id_multibase::encode_base(122, "yes mani !", enc) == 0 && enc[..] == "z7paNL19xttacUY");
+    enc.clear(); assert(id_multibase::encode_base(109, "yes mani !", enc) == 0 && enc[..] == "meWVzIG1hbmkgIQ");
+    enc.clear(); assert(id_multibase::encode_base(117, "yes mani !", enc) == 0 && enc[..] == "ueWVzIG1hbmkgIQ");
+    enc.clear(); assert(id_multibase::encode_base(122, "\x00\x00yes mani !", enc) == 0 && enc[..] == "z117paNL19xttacUY");
+    enc.clear(); assert(id_multibase::encode_base(109, "\xfb\xff\xfe", enc) == 0 && enc[..] == "m+//+");
+    enc.clear(); assert(id_multibase::encode_base(117, "\xfb\xff\xfe", enc) == 0 && enc[..] == "u-__-");
+    enc.clear(); assert(id_multibase::encode_base(122, "\x00", enc) == 0 && enc[..] == "z1");
+    enc.clear(); assert(id_multibase::encode_base(113, "hi", enc) == 2 && id_multibase::encode_base(102, "", enc) == 1 && enc.len == 0);
+
+    // 06: new decoders, strict tails, transcoding, and prefix metadata
+    var d: u8[>..] = [];
+    assert(id_multibase::decode_base("z117paNL19xttacUY", d, info) == 0 && d[..] == "\x00\x00yes mani !" && info.prefix == 122);
+    d.clear(); assert(id_multibase::decode_base("u-__-", d, info) == 0 && d[..] == "\xfb\xff\xfe" && info.decoded_len == 3);
+    d.clear(); assert(id_multibase::decode_base("BPFSXGIDNMFXGSIBB", d, info) == 0 && d[..] == "yes mani !");
+    d.clear(); assert(id_multibase::decode_base("bmz", d, info) == 3 && id_multibase::decode_base("bmzx", d, info) == 3 && d.len == 0);
+    assert(id_multibase::decode_base("z0", d, info) == 3 && id_multibase::decode_base("mAB", d, info) == 3 && id_multibase::decode_base("m-w", d, info) == 3);
+    assert(id_multibase::is_valid("mAAA") && !id_multibase::is_valid("mA") && !id_multibase::is_valid("q00"));
+    var t: u8[>..] = [];
+    assert(id_multibase::transcode("f796573206d616e692021", 122, t) == 0 && t[..] == "z7paNL19xttacUY");
+    t.clear(); assert(id_multibase::transcode("z7paNL19xttacUY", 117, t) == 0 && t[..] == "ueWVzIG1hbmkgIQ");
+    t.clear(); assert(id_multibase::transcode("f6869", 113, t) == 2 && id_multibase::transcode("fzz", 98, t) == 3 && t.len == 0);
+    assert(id_multibase::is_supported_prefix(117) && !id_multibase::is_supported_prefix(77));
+    assert(id_multibase::encoding_name(122) == "base58btc" && id_multibase::encoding_name(70) == "base16upper" && id_multibase::encoding_name(0) == "unknown");
     print("E2E OK");
 }

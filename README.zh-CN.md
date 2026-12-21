@@ -2,13 +2,13 @@
 
 [English](README.md) | 简体中文
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![K >= 0.8.5](https://img.shields.io/badge/K-%3E%3D0.8.5-0f766e.svg)](https://github.com/kense-labs/klang) [![版本](https://img.shields.io/badge/version-v0.1.3-1d4ed8.svg)](CHANGELOG.md) [![端到端覆盖率](https://img.shields.io/badge/E2E%20Coverage-100.00%25-16a34a.svg)](tests/e2e.k) [![形式化验证](https://img.shields.io/badge/TLC%201.7.4-PASS%20x2-16a34a.svg)](verification/README.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![K >= 0.8.5](https://img.shields.io/badge/K-%3E%3D0.8.5-0f766e.svg)](https://github.com/kense-labs/klang) [![版本](https://img.shields.io/badge/version-v0.2.0-1d4ed8.svg)](CHANGELOG.md) [![端到端覆盖率](https://img.shields.io/badge/E2E%20Coverage-100.00%25-16a34a.svg)](tests/e2e.k) [![形式化验证](https://img.shields.io/badge/TLC%201.7.4-PASS%20x2-16a34a.svg)](verification/README.md)
 
 **K0190** · K 语言 **多基数标识** 纯 K 库（所属领域：基础库 / 标识与随机），隶属 [Kense K 语言生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)。
 
 ## 功能简介
 
-Multibase 多基数自描述解码器，支持 f(小写 hex)、F(大写 hex) 与 b(小写 base32) 前缀校验与字节解码。
+自描述 [multibase](https://github.com/multiformats/multibase) 编码、解码与转码，支持无填充前缀 `f`(base16)、`F`(base16upper)、`b`(base32)、`B`(base32upper)、`z`(base58btc)、`m`(base64) 与 `u`(base64url)。解码严格：大小写须与前缀一致，拒绝不可能的长度与非零尾位，失败时不修改输出缓冲区。
 
 ## 架构设计
 
@@ -21,7 +21,7 @@ Multibase 多基数自描述解码器，支持 f(小写 hex)、F(大写 hex) 与
 通过最新版 K 语言包管理器（`k >= 0.8.5`）按 SemVer 语义化版本范围安装：
 
 ```sh
-k add kense-labs/k-id-multibase --version "^0.1.3"
+k add kense-labs/k-id-multibase --version "^0.2.0"
 k lock
 k audit
 ```
@@ -31,6 +31,13 @@ k audit
 ```k
 import id_multibase;
 ```
+
+公开接口（v0.2.0）：
+
+- `decode_base(encoded, out, info)`：解码 multibase 字符串，将字节追加到 `out` 并填写 `MultibaseInfo`（返回 `0` 成功、`1` 空输入、`2` 不支持的前缀、`3` 载荷格式错误）。
+- `encode_base(prefix, data, out)`：将 `prefix` 与编码后的载荷追加到 `out`（空数据返回 `1`，不支持的前缀返回 `2`）。
+- `transcode(encoded, prefix, out)`：将 multibase 字符串改用另一前缀重新编码。
+- `is_valid(encoded)`、`is_supported_prefix(prefix)`、`encoding_name(prefix)`、`multibase_diagnostic(rc)`：校验与元数据辅助函数。
 
 完整的可运行端到端调用示例（含正常流程、错误诊断与隔离重放）请参见 [`tests/e2e.k`](tests/e2e.k)。
 
