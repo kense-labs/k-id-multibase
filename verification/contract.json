@@ -2,7 +2,14 @@
   "scope": "Multibase 多基数自描述解码器，支持 f(小写 hex)、F(大写 hex) 与 b(小写 base32) 前缀校验与字节解码。",
   "domain": "枚举合法 f/F/b 编码串及空载荷、未知前缀、奇数 hex、非法大小写混用样本，校验解码可逆性与拒绝规则。",
   "mutant": [
-    "if pref == 102",
-    "if pref == 103"
-  ]
+    "let pref = encoded[0];",
+    "let pref = if encoded[0] == 102 { 103 as u8 } else { encoded[0] };"
+  ],
+  "verifiedBounds": {
+    "full": 126,
+    "prefix": 125,
+    "previousFull": 16,
+    "previousSource": "587cb1d800d9475e5f4495773cfa87cb14542f4a",
+    "preservedRowsSha256": "705814ae73773fc21332590c7faed07a1f2bac4a4be676e2ece55b0069adc9cd"
+  }
 }
